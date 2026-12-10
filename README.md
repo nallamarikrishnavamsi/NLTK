@@ -1,173 +1,137 @@
-# Extractive Text Summarization (NLTK & Scikit-Learn)
+# Extractive Text Summarization with NLTK and TF-IDF
 
-**Course:** CS69201: Computing Lab - 1 (Week 10)  
-**Roll Number:** 25CS60R32  
-**Date:** October 2025  
+## Overview
 
-An end-to-end NLP pipeline for **extractive text summarization** on real-world news articles using Python, **NLTK**, and **scikit-learn**. The project processes a dataset of 4,999 news articles, performs linguistic preprocessing and lemmatization, calculates sentence-level TF-IDF weights fitted independently per article, extracts the top-5 most salient sentences, and preserves the original narrative flow.
+This project implements an extractive text summarization pipeline for news articles using Python, NLTK, and scikit-learn.
 
----
+The system identifies informative sentences from each article using sentence-level TF-IDF scores. It selects the highest-scoring sentences and restores their original order to produce a concise summary using sentences from the source article.
 
-## Table of Contents
-- [Project Overview](#project-overview)
-- [Pipeline Architecture](#pipeline-architecture)
-- [Repository Structure](#repository-structure)
-- [Installation & Setup](#installation--setup)
-- [How to Run](#how-to-run)
-- [Methodology & Tasks](#methodology--tasks)
-- [Key Results](#key-results)
-- [Author](#author)
+## Features
 
----
+- Loads news articles from an Excel dataset.
+- Splits each article into sentences using NLTK.
+- Tokenizes sentences into words.
+- Converts text to lowercase and removes English stopwords, punctuation, and non-alphabetic tokens.
+- Applies WordNet lemmatization.
+- Fits a TF-IDF vectorizer separately for each article.
+- Scores each sentence by summing its TF-IDF feature weights.
+- Selects up to five high-scoring sentences per article.
+- Restores the selected sentences to their original order.
+- Compares sentence selection with L2 normalization and without normalization.
+- Exports generated summaries to Excel files.
 
-## Project Overview
+## Methodology
 
-Extractive text summarization identifies and extracts the most informative sentences directly from a source text without altering the original vocabulary. In this project:
-- **Dataset:** `input.xlsx` containing 4,999 full-text news articles.
-- **Representation:** Independent, per-article TF-IDF term weighting.
-- **Scoring:** Aggregation of term weights per sentence.
-- **Summary Generation:** Chronologically ordered top-K (K=5) sentences.
-- **Normalization Comparison (Bonus):** L2 normalization (default) versus no normalization.
+### 1. Load the dataset
 
----
+The notebook reads `input.xlsx` with pandas and extracts article text from the `article` column.
 
-## Pipeline Architecture
+### 2. Preprocess the articles
 
-```text
-Raw Excel (input.xlsx)
-        │
-        ▼
-[Task 1] Article Extraction (column: 'article')
-        │
-        ▼
-[Task 2] NLTK Preprocessing
-         ├─ Sentence Tokenization (sent_tokenize)
-         ├─ Word Tokenization (word_tokenize)
-         ├─ Lowercasing & Punctuation Filtering
-         ├─ Stopword Removal (NLTK English stopwords)
-         ├─ Lemmatization (WordNetLemmatizer)
-         └─ Recombine into clean sentences (retain raw sentences)
-        │
-        ▼
-[Task 3] Per-Article TF-IDF Encoding (TfidfVectorizer.fit_transform)
-        │
-        ▼
-[Task 4] Sentence Salience Scoring (Sum of TF-IDF weights) & Top-K Selection (K=5)
-        │
-        ▼
-[Task 5] Chronological Ordering & Excel Export (output.xlsx)
-        │
-        ▼
-[Task 6] Bonus: Normalization Comparison (norm='l2' vs norm=None)
-```
+For each article, the pipeline:
 
----
+1. Splits the article into sentences with NLTK's `sent_tokenize`.
+2. Tokenizes each sentence with `word_tokenize`.
+3. Converts tokens to lowercase.
+4. Removes English stopwords, punctuation, and non-alphabetic tokens.
+5. Applies `WordNetLemmatizer`.
+6. Retains both the original sentence and its cleaned representation.
+
+Keeping the original sentences allows the final summary to use the source wording rather than the preprocessed text.
+
+### 3. Generate TF-IDF features
+
+The notebook uses scikit-learn's `TfidfVectorizer`. The vectorizer is fitted separately on the cleaned sentences of each article, so term weighting is calculated within that article.
+
+### 4. Score and select sentences
+
+For each sentence, the system sums its TF-IDF feature weights:
+
+\[
+\operatorname{Score}(s_i) = \sum_{j=1}^{V} w_{ij}
+\]
+
+where `w_ij` is the TF-IDF weight of term `j` in sentence `i`, and `V` is the vocabulary size for that article.
+
+The system selects up to five sentences with the highest scores. It then sorts the selected sentences by their original positions and joins them to form the summary.
+
+### 5. Compare normalization settings
+
+The notebook runs the summarization process with two TF-IDF configurations:
+
+- **L2 normalization:** `TfidfVectorizer(norm="l2")`, the default setting.
+- **No normalization:** `TfidfVectorizer(norm=None)`.
+
+The resulting summaries are saved separately so the sentence selections can be compared.
 
 ## Repository Structure
 
 ```text
-├── 25CS60R32.ipynb   # Executed Jupyter Notebook with outputs
-├── input.xlsx        # Raw dataset containing 4,999 news articles
-├── output.xlsx       # Generated summaries (L2 normalization)
-└── README.md         # Project overview and instructions
+NLTK/
+├── NLTK.ipynb       # Notebook containing preprocessing and summarization
+├── input.xlsx       # Input news-article dataset
+├── output.xlsx      # Summaries generated with L2 normalization
+├── output_no_norm.xlsx  # Generated when the notebook runs without normalization
+└── README.md        # Project documentation
 ```
 
-Running the notebook also writes `output_no_norm.xlsx` (summaries without normalization).
+`output_no_norm.xlsx` is generated by running the notebook; it may not be present in the repository until the notebook has been executed.
 
----
+## Technologies
 
-## Installation & Setup
+- Python
+- NLTK
+- scikit-learn
+- pandas
+- NumPy
+- openpyxl
+- Jupyter Notebook
 
-### Prerequisites
-- Python 3.9+ installed
-- Recommended: A clean virtual environment (`venv` or `conda`)
+## Setup
 
 ### 1. Clone the repository
+
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/nallamarikrishnavamsi/NLTK.git
+cd NLTK
 ```
 
-### 2. Install dependencies
+### 2. Install the dependencies
+
 ```bash
-pip install pandas openpyxl nltk scikit-learn numpy ipykernel nbclient nbformat
+pip install pandas numpy nltk scikit-learn openpyxl jupyter
 ```
 
-### 3. Download required NLTK data
+### 3. Download the required NLTK resources
+
+Run the following in Python:
+
 ```python
 import nltk
+
 nltk.download("punkt")
 nltk.download("punkt_tab")
 nltk.download("stopwords")
 nltk.download("wordnet")
 ```
-*(Note: The notebook executes these downloads automatically upon execution if not already present.)*
 
----
+### 4. Run the notebook
 
-## How to Run
+Start Jupyter:
 
-### Option 1: Jupyter Notebook (Interactive)
-Open and run all cells in [`25CS60R32.ipynb`](25CS60R32.ipynb):
 ```bash
-jupyter notebook 25CS60R32.ipynb
+jupyter notebook
 ```
 
-### Option 2: Headless Execution via nbclient / nbconvert
-```bash
-jupyter nbconvert --to notebook --execute 25CS60R32.ipynb --inplace
-```
+Open `NLTK.ipynb` and run the cells in order. The notebook reads `input.xlsx` from the working directory and writes `output.xlsx` and `output_no_norm.xlsx`.
 
----
+## Output
 
-## Methodology & Tasks
+The notebook produces Excel files containing the original article text and its generated summary:
 
-### Task 1: Reading Articles
-- Reads `input.xlsx` using `pandas.read_excel`.
-- Extracts articles under the column `'article'` (4,999 non-null documents).
+- `output.xlsx`: summaries using L2-normalized TF-IDF features.
+- `output_no_norm.xlsx`: summaries using unnormalized TF-IDF features.
 
-### Task 2: Preprocessing with NLTK
-- Splits text into sentences using `sent_tokenize`.
-- Performs word tokenization, case normalization (`.lower()`), stopword removal, and punctuation stripping.
-- Reduces inflected tokens to canonical lemmas via `WordNetLemmatizer`.
-- Maintains bidirectional alignment: `(raw_sentence, clean_sentence)` to ensure cleaned text informs TF-IDF while original sentences are output in summaries.
+## Scope and Limitations
 
-### Task 3: TF-IDF Representation
-- Instantiates a distinct `TfidfVectorizer` for **each individual article**.
-- Computes term frequencies and inverse document frequencies based strictly on the vocabulary of the current article, preventing cross-article leakage.
-
-### Task 4: Sentence Scoring & Selection
-- Computes sentence importance as the sum of its TF-IDF weights:
-  $$\text{Score}(s_i) = \sum_{j=1}^{V} W_{ij}$$
-- Ranks sentences in descending order and selects the top-K (K=5).
-- Includes robust edge-case handling for short articles (<= 5 sentences) and header/timestamp rows.
-
-### Task 5: Chronological Summary & Saving
-- Restores the original chronological sequence of the top-5 sentences to maintain narrative flow.
-- Concatenates the sentences into a single summary string.
-- Exports to `output.xlsx` with columns `['article', 'summary']` and 0 null values.
-
-### Task 6 (Bonus): Normalization Comparison
-- Compares sentence selection under two settings:
-  1. Default L2 Normalization (`norm='l2'`)
-  2. No Normalization (`norm=None`)
-
----
-
-## Key Results
-
-Evaluated across all 4,999 news articles:
-
-| Normalization Pair | Exact Match Count | Exact Match Rate | Selection Divergence |
-| :--- | :---: | :---: | :---: |
-| **L2 vs. Unnormalized (None)** | 4,520 / 4,999 | **90.42%** | 9.58% |
-
-### Takeaways
-1. **L2 vs. None (High Agreement):** Unnormalized scoring naturally correlates with sentence length as terms accumulate. L2 scales Euclidean length, but coordinate sums still scale proportionally with sqrt(m) (for m terms), retaining a moderate length preference (90.42% agreement).
-2. **Robustness:** Exactly 0 missing/null cells across all 4,999 rows in both output spreadsheets.
-
----
-
-## Author
-- **Roll Number:** 25CS60R32  
-- **Course:** CS69201: Computing Lab - 1  
+This is an extractive summarization approach: it selects sentences from the original article and does not generate new sentences. Sentence importance is estimated using the sum of TF-IDF weights; the method does not use a trained language model or semantic sentence embeddings.
