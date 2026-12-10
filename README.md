@@ -45,14 +45,7 @@ The notebook uses scikit-learn's `TfidfVectorizer`. The vectorizer is fitted sep
 
 ### 4. Score and select sentences
 
-For each sentence, the system sums its TF-IDF feature weights:
-
-\[
-\operatorname{Score}(s_i) = \sum_{j=1}^{V} w_{ij}
-\]
-
-where `w_ij` is the TF-IDF weight of term `j` in sentence `i`, and `V` is the vocabulary size for that article.
-
+For each sentence, the system sums its TF-IDF feature weights.
 The system selects up to five sentences with the highest scores. It then sorts the selected sentences by their original positions and joins them to form the summary.
 
 ### 5. Compare normalization settings
